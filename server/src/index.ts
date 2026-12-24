@@ -1,5 +1,5 @@
 import express, { type ErrorRequestHandler } from 'express';
-import { channelExists, getActiveMessages } from './queries.ts';
+import { channelExists, getActiveMessages, getChannels } from './queries.ts';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const MAX_POSTGRES_INTEGER = 2_147_483_647;
@@ -11,6 +11,15 @@ function parseId(value: unknown): number | null {
 }
 
 const app = express();
+
+app.get('/api/channels', async (req, res) => {
+  const userId = parseId(req.query.userId);
+  if (userId === null) {
+    res.status(400).json({ error: 'userId must be a positive integer' });
+    return;
+  }
+  res.json(await getChannels(userId));
+});
 
 app.get('/api/channels/:channelId/messages', async (req, res) => {
   const channelId = parseId(req.params.channelId);
