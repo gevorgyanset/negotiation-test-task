@@ -1,7 +1,18 @@
 <header class="header">
   <h1>Messages</h1>
+  <label>
+    User
+    <select #userSelect (change)="userId.set(+userSelect.value)">
+      @for (id of userIds; track id) {
+        <option [value]="id" [selected]="id === userId()">User {{ id }}</option>
+      }
+    </select>
+  </label>
 </header>
 
-<main class="content">
-  <router-outlet />
-</main>
+<div class="layout">
+  <app-channel-list class="sidebar" [userId]="userId()" />
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

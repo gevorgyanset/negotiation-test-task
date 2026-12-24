@@ -1,0 +1,38 @@
+@let current = state();
+
+@if (current.loading) {
+  <p class="status">Loading channels…</p>
+} @else if (current.error && !current.data) {
+  <p class="status error" role="alert">Could not load channels. Retrying…</p>
+} @else {
+  @if (current.error) {
+    <p class="banner error" role="alert">Cannot reach the server. Retrying…</p>
+  }
+
+  <ul>
+    @for (channel of channels(); track channel.id) {
+      <li>
+        <a
+          class="channel"
+          [routerLink]="['/channels', channel.id]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <span class="name">{{ channel.name }}</span>
+          @if (channel.unreadCount > 0) {
+            <span class="badge" title="Unread messages">{{ channel.unreadCount }}</span>
+          }
+          <span class="preview">
+            @if (channel.latestMessage; as latest) {
+              {{ latest.type === 'image' ? 'Image' : latest.content }}
+            } @else {
+              No active messages
+            }
+          </span>
+        </a>
+      </li>
+    } @empty {
+      <li class="status">No channels.</li>
+    }
+  </ul>
+}
