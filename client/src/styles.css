@@ -30,3 +30,15 @@ body {
 .status.error {
   color: var(--error);
 }
+
+.banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.banner.error {
+  color: var(--error);
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+}

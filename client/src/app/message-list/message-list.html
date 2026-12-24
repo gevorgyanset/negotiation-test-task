@@ -1,9 +1,17 @@
-@if (messages.isLoading()) {
+@let current = state();
+
+@if (current.loading) {
   <p class="status">Loading messages…</p>
-} @else if (messages.error()) {
-  <p class="status error" role="alert">Could not load messages.</p>
+} @else if (current.error && !current.data) {
+  <p class="status error" role="alert">Could not load messages. Retrying…</p>
 } @else {
-  @for (message of messages.value(); track message.id) {
+  @if (current.error) {
+    <p class="banner error" role="alert">
+      Cannot reach the server. Showing the last loaded messages. Retrying…
+    </p>
+  }
+
+  @for (message of messages(); track message.id) {
     <article class="message">
       @if (message.type === 'text') {
         <p class="text">{{ message.content }}</p>

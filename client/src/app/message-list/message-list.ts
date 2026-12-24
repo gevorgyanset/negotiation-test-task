@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input, numberAttribute } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { ChatApi } from '../api';
+import { poll } from '../poll';
 
 @Component({
   selector: 'app-message-list',
@@ -15,9 +15,6 @@ export class MessageList {
 
   private readonly api = inject(ChatApi);
 
-  protected readonly messages = rxResource({
-    params: () => this.channelId(),
-    stream: ({ params }) => this.api.getMessages(params),
-    defaultValue: [],
-  });
+  protected readonly state = poll(this.channelId, (id) => this.api.getMessages(id));
+  protected readonly messages = computed(() => this.state().data ?? []);
 }
