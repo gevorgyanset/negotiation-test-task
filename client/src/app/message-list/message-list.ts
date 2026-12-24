@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { ChatApi } from '../api';
 import { Clock } from '../clock';
 import { poll } from '../poll';
@@ -24,4 +24,10 @@ export class MessageList {
     const now = this.clock.now();
     return (this.state().data ?? []).filter((message) => Date.parse(message.expiresAt) > now);
   });
+
+  protected readonly brokenImageIds = signal<ReadonlySet<number>>(new Set());
+
+  protected onImageError(messageId: number): void {
+    this.brokenImageIds.update((ids) => new Set(ids).add(messageId));
+  }
 }

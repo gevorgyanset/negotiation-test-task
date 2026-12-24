@@ -13,10 +13,19 @@
 
   @for (message of messages(); track message.id) {
     <article class="message">
-      @if (message.type === 'text') {
-        <p class="text">{{ message.content }}</p>
+      @if (message.type === 'image') {
+        @if (brokenImageIds().has(message.id)) {
+          <p class="broken-image">This image cannot be displayed.</p>
+        } @else {
+          <img
+            class="image"
+            [src]="message.content"
+            alt="Image message"
+            (error)="onImageError(message.id)"
+          />
+        }
       } @else {
-        <p class="placeholder">Image</p>
+        <p class="text">{{ message.content }}</p>
       }
       <footer class="meta">
         <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'MMM d, HH:mm' }}</time>
