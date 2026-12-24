@@ -1,0 +1,21 @@
+@if (messages.isLoading()) {
+  <p class="status">Loading messages…</p>
+} @else if (messages.error()) {
+  <p class="status error" role="alert">Could not load messages.</p>
+} @else {
+  @for (message of messages.value(); track message.id) {
+    <article class="message">
+      @if (message.type === 'text') {
+        <p class="text">{{ message.content }}</p>
+      } @else {
+        <p class="placeholder">Image</p>
+      }
+      <footer class="meta">
+        <time [attr.datetime]="message.createdAt">{{ message.createdAt | date: 'MMM d, HH:mm' }}</time>
+        · expires {{ message.expiresAt | date: 'MMM d, HH:mm:ss' }}
+      </footer>
+    </article>
+  } @empty {
+    <p class="status">No messages in this channel.</p>
+  }
+}
