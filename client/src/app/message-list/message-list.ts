@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { ChatApi } from '../api';
+import { Clock } from '../clock';
 import { poll } from '../poll';
 
 @Component({
@@ -14,7 +15,13 @@ export class MessageList {
   readonly channelId = input.required({ transform: numberAttribute });
 
   private readonly api = inject(ChatApi);
+  private readonly clock = inject(Clock);
 
   protected readonly state = poll(this.channelId, (id) => this.api.getMessages(id));
-  protected readonly messages = computed(() => this.state().data ?? []);
+
+  /** Hides expired messages on the client, so it works even when the server is down. */
+  protected readonly messages = computed(() => {
+    const now = this.clock.now();
+    return (this.state().data ?? []).filter((message) => Date.parse(message.expiresAt) > now);
+  });
 }
