@@ -1,0 +1,16 @@
+# Local PostgreSQL for development.
+#
+#   docker compose up -d
+#   docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d test_task < seed.sql
+#
+# Load seed.sql again whenever you need fresh expiration dates.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: test_task
+    ports:
+      # 5433 on the host, so it does not clash with a local PostgreSQL on 5432.
+      - "5433:5432"
